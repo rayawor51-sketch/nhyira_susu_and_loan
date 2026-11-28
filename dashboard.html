@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHYIRA Admin Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f2;
+  color: #26352d;
+}
+header {
+  background: #075c36;
+  color: white;
+  padding: 20px;
+}
+header h2 { margin: 0; }
+header p { margin-bottom: 0; }
+main { padding: 16px; }
+h3 { color: #075c36; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.card {
+  background: white;
+  padding: 18px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px #ddd;
+}
+.card p {
+  color: #65736a;
+  font-size: 13px;
+}
+.number {
+  font-size: 23px;
+  font-weight: bold;
+  color: #075c36;
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+.menu button {
+  padding: 17px 8px;
+  background: white;
+  color: #075c36;
+  border: 1px solid #d5e4d9;
+  border-radius: 10px;
+  font-weight: bold;
+}
+button:active { background: #dcefe2; }
+.notice {
+  background: #e2f1e7;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #68756d;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>NHYIRA SUSU AND LOAN</h2>
+<p>Administrator Dashboard</p>
+</header>
+
+<main>
+
+<h3>Overview</h3>
+
+<div class="grid">
+<div class="card">
+<p>Total Customers</p>
+<div class="number">0</div>
+</div>
+
+<div class="card">
+<p>Total Savings</p>
+<div class="number">GH₵ 0.00</div>
+</div>
+
+<div class="card">
+<p>Active Loans</p>
+<div class="number">0</div>
+</div>
+
+<div class="card">
+<p>Outstanding Loans</p>
+<div class="number">GH₵ 0.00</div>
+</div>
+</div>
+
+<h3>Management Menu</h3>
+
+<div class="menu">
+<button onclick="alert('Customer Management')">Customers</button>
+<button onclick="alert('Savings Management')">Savings</button>
+<button onclick="alert('Loan Management')">Loans</button>
+<button onclick="alert('Collector Management')">Collectors</button>
+<button onclick="alert('Collections')">Collections</button>
+<button onclick="alert('Repayments')">Repayments</button>
+<button onclick="alert('Reports')">Reports</button>
+<button onclick="alert('Settings')">Settings</button>
+</div>
+
+<div class="notice">
+<strong>NHYIRA SYSTEM</strong>
+<p>Welcome to your savings and loan management platform.</p>
+</div>
+
+</main>
+
+<footer>
+NHYIRA SUSU AND LOAN © 2026
+</footer>
+
+</body>
+</html>
