@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,20 +12,17 @@ body {
   font-family: Arial, sans-serif;
   background: #f2f5f2;
 }
-
 header {
   background: #075c36;
   color: white;
   padding: 25px 15px;
   text-align: center;
 }
-
 .container {
-  padding: 20px;
-  max-width: 650px;
+  padding: 15px;
+  max-width: 700px;
   margin: auto;
 }
-
 .card {
   background: white;
   padding: 20px;
@@ -32,11 +30,7 @@ header {
   border-radius: 12px;
   box-shadow: 0 2px 8px #ddd;
 }
-
-h2 {
-  color: #075c36;
-}
-
+h2 { color: #075c36; }
 button {
   background: #075c36;
   color: white;
@@ -48,12 +42,12 @@ button {
   cursor: pointer;
   margin-top: 10px;
 }
-
-button:hover {
-  background: #06472b;
+button:hover { background: #06472b; }
+button:disabled {
+  background: #888;
+  cursor: not-allowed;
 }
-
-input {
+input, select {
   width: 100%;
   padding: 13px;
   margin: 9px 0;
@@ -62,26 +56,22 @@ input {
   border-radius: 7px;
   font-size: 16px;
 }
-
-.hidden {
-  display: none;
-}
-
+.hidden { display: none; }
 .message {
   margin-top: 12px;
   padding: 10px;
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
-
-.error {
-  background: #ffe5e5;
-  color: #a00000;
+.error { background: #ffe5e5; color: #a00000; }
+.success { background: #e2f5e8; color: #075c36; }
+.customer-item {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
 }
-
-.success {
-  background: #e2f5e8;
-  color: #075c36;
+.small {
+  color: #666;
+  font-size: 13px;
 }
 </style>
 </head>
@@ -105,68 +95,101 @@ input {
 <div class="card">
 <h2>Administrator Dashboard</h2>
 <p>Manage customers, collectors, savings and loans.</p>
-<button type="button" onclick="openLogin('admin')">
-Administrator Login
-</button>
+<button onclick="openLogin('admin')">Administrator Login</button>
 </div>
 
 <div class="card">
 <h2>Collector Portal</h2>
 <p>Record collections and loan repayments.</p>
-<button type="button" onclick="openLogin('collector')">
-Collector Login
-</button>
+<button onclick="openLogin('collector')">Collector Login</button>
 </div>
 
 </div>
-
-<!-- ADMIN LOGIN -->
 
 <div class="card hidden" id="adminLogin">
 <h2>Administrator Login</h2>
-
-<form onsubmit="loginUser(event, 'admin')">
-<input type="email" id="adminEmail"
-placeholder="Administrator Email" required>
-
-<input type="password" id="adminPassword"
-placeholder="Password" required>
-
+<form onsubmit="loginUser(event,'admin')">
+<input type="email" id="adminEmail" placeholder="Administrator Email" required>
+<input type="password" id="adminPassword" placeholder="Password" required>
 <button type="submit">Login as Administrator</button>
 </form>
-
-<button type="button" onclick="goHome()">Back</button>
-
+<button onclick="goHome()">Back</button>
 <div id="adminMessage"></div>
 </div>
 
-<!-- COLLECTOR LOGIN -->
-
 <div class="card hidden" id="collectorLogin">
 <h2>Collector Login</h2>
-
-<form onsubmit="loginUser(event, 'collector')">
-<input type="email" id="collectorEmail"
-placeholder="Collector Email" required>
-
-<input type="password" id="collectorPassword"
-placeholder="Password" required>
-
+<form onsubmit="loginUser(event,'collector')">
+<input type="email" id="collectorEmail" placeholder="Collector Email" required>
+<input type="password" id="collectorPassword" placeholder="Password" required>
 <button type="submit">Login as Collector</button>
 </form>
-
-<button type="button" onclick="goHome()">Back</button>
-
+<button onclick="goHome()">Back</button>
 <div id="collectorMessage"></div>
 </div>
 
-<!-- AUTHENTICATED AREA -->
+<div id="dashboard" class="hidden">
 
-<div class="card hidden" id="dashboard">
-<h2 id="dashboardTitle">Welcome</h2>
+<div class="card">
+<h2 id="dashboardTitle"></h2>
 <p id="dashboardMessage"></p>
+</div>
 
-<button type="button" onclick="logoutUser()">Logout</button>
+<div id="adminArea" class="hidden">
+<div class="card">
+<h2>Administrator Portal</h2>
+<p>Your administrator login is verified.</p>
+<p>The customer, collector, savings, loan approval and reporting modules will be added in the next development stage.</p>
+</div>
+</div>
+
+<div id="collectorArea" class="hidden">
+
+<div class="card">
+<h2>My Assigned Customers</h2>
+<p class="small">Only customers assigned to your account are displayed.</p>
+<button onclick="loadCustomers()">Refresh Customers</button>
+<div id="customerList">Loading assigned customers...</div>
+</div>
+
+<div class="card">
+<h2>Record Collection</h2>
+
+<form id="transactionForm" onsubmit="recordTransaction(event)">
+<label for="customerSelect">Select Customer</label>
+<select id="customerSelect" required>
+<option value="">Loading customers...</option>
+</select>
+
+<label for="entryType">Transaction Type</label>
+<select id="entryType" required>
+<option value="susu_contribution">Susu Contribution</option>
+<option value="savings_deposit">Savings Deposit</option>
+</select>
+
+<label for="amount">Amount (GH₵)</label>
+<input type="number" id="amount" min="0.01" step="0.01" placeholder="Enter amount" required>
+
+<label for="note">Note (Optional)</label>
+<input type="text" id="note" placeholder="Enter a note">
+
+<button type="submit" id="saveButton">Save Transaction</button>
+</form>
+
+<div id="transactionMessage"></div>
+</div>
+
+<div class="card">
+<h2>Loan Repayments</h2>
+<p>Loan repayment recording will be enabled after the secure loan lookup function is installed.</p>
+</div>
+
+</div>
+
+<div class="card">
+<button onclick="logoutUser()">Logout</button>
+</div>
+
 </div>
 
 </div>
@@ -174,11 +197,7 @@ placeholder="Password" required>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-
-// EXISTING SUPABASE CONNECTION
-
 const SUPABASE_URL = "https://xzywbqotdoictwysjorn.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_VOXIBGswOFa5ApzBrI73Sw_lfp2z3sG";
 
 const supabaseClient = window.supabase.createClient(
@@ -186,48 +205,33 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-// OPEN LOGIN FORMS
+let currentUser = null;
 
 function openLogin(type) {
-
   document.getElementById("home").classList.add("hidden");
   document.getElementById("dashboard").classList.add("hidden");
-
   document.getElementById("adminLogin").classList.add("hidden");
   document.getElementById("collectorLogin").classList.add("hidden");
 
-  if (type === "admin") {
-    document.getElementById("adminLogin").classList.remove("hidden");
-  } else {
-    document.getElementById("collectorLogin").classList.remove("hidden");
-  }
+  document.getElementById(
+    type === "admin" ? "adminLogin" : "collectorLogin"
+  ).classList.remove("hidden");
 }
 
-// RETURN HOME
-
 function goHome() {
-
   document.getElementById("adminLogin").classList.add("hidden");
   document.getElementById("collectorLogin").classList.add("hidden");
   document.getElementById("dashboard").classList.add("hidden");
-
   document.getElementById("home").classList.remove("hidden");
 }
 
-// DISPLAY MESSAGES
-
-function showMessage(elementId, message, isError = false) {
-
-  const element = document.getElementById(elementId);
-
+function showMessage(id, message, isError = false) {
+  const element = document.getElementById(id);
   element.className = "message " + (isError ? "error" : "success");
   element.textContent = message;
 }
 
-// LOGIN FUNCTION
-
 async function loginUser(event, expectedRole) {
-
   event.preventDefault();
 
   const email = document.getElementById(
@@ -245,75 +249,161 @@ async function loginUser(event, expectedRole) {
   showMessage(messageId, "Checking login details...");
 
   try {
-
-    // AUTHENTICATE WITH SUPABASE
-
     const { data, error } =
       await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
+        email,
+        password
       });
 
     if (error) throw error;
 
-    // CHECK USER ROLE IN PROFILES TABLE
-
     const { data: profile, error: profileError } =
       await supabaseClient
         .from("profiles")
-        .select("role")
+        .select("role, active")
         .eq("id", data.user.id)
         .single();
 
-    if (profileError) {
-      throw new Error(
-        "Login succeeded, but the user profile could not be verified. " +
-        profileError.message
-      );
-    }
+    if (profileError) throw profileError;
 
     const actualRole = String(profile.role || "").toLowerCase();
 
-    // CHECK PERMISSIONS
-
-    if (actualRole !== expectedRole) {
-
+    if (actualRole !== expectedRole || profile.active !== true) {
       await supabaseClient.auth.signOut();
-
-      throw new Error(
-        "Access denied. This account does not have " +
-        expectedRole + " privileges."
-      );
+      throw new Error("Access denied. Check your account role and status.");
     }
 
-    // OPEN THE CORRECT PORTAL
+    currentUser = data.user;
 
+    document.getElementById("home").classList.add("hidden");
     document.getElementById("adminLogin").classList.add("hidden");
     document.getElementById("collectorLogin").classList.add("hidden");
-    document.getElementById("home").classList.add("hidden");
-
     document.getElementById("dashboard").classList.remove("hidden");
 
     document.getElementById("dashboardTitle").textContent =
-      expectedRole === "admin"
-        ? "Administrator Portal"
-        : "Collector Portal";
+      expectedRole === "admin" ? "Administrator Portal" : "Collector Portal";
 
     document.getElementById("dashboardMessage").textContent =
-      "Welcome, " + email +
-      ". Your " + expectedRole + " account has been verified.";
+      "Welcome, " + email + ". Your account has been verified.";
+
+    if (expectedRole === "admin") {
+      document.getElementById("adminArea").classList.remove("hidden");
+      document.getElementById("collectorArea").classList.add("hidden");
+    } else {
+      document.getElementById("collectorArea").classList.remove("hidden");
+      document.getElementById("adminArea").classList.add("hidden");
+      await loadCustomers();
+    }
 
   } catch (error) {
-
     showMessage(messageId, error.message, true);
-
   }
 }
 
-// LOGOUT
+async function loadCustomers() {
+  const list = document.getElementById("customerList");
+  const select = document.getElementById("customerSelect");
+
+  list.textContent = "Loading assigned customers...";
+  select.innerHTML = '<option value="">Loading customers...</option>';
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("customers")
+      .select("id, customer_no, full_name, phone")
+      .order("full_name");
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+    select.innerHTML = '<option value="">Choose a customer</option>';
+
+    if (!data || data.length === 0) {
+      list.textContent = "No customers have been assigned to you yet.";
+      return;
+    }
+
+    data.forEach(customer => {
+      const item = document.createElement("div");
+      item.className = "customer-item";
+
+      const name = document.createElement("strong");
+      name.textContent = customer.full_name;
+
+      const details = document.createElement("div");
+      details.className = "small";
+      details.textContent =
+        "Customer No: " + customer.customer_no +
+        " | Phone: " + (customer.phone || "Not provided");
+
+      item.appendChild(name);
+      item.appendChild(details);
+      list.appendChild(item);
+
+      const option = document.createElement("option");
+      option.value = customer.id;
+      option.textContent =
+        customer.customer_no + " - " + customer.full_name;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    list.textContent = "Could not load customers: " + error.message;
+    select.innerHTML = '<option value="">Unable to load customers</option>';
+  }
+}
+
+async function recordTransaction(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showMessage("transactionMessage", "Please log in again.", true);
+    return;
+  }
+
+  const customerId = document.getElementById("customerSelect").value;
+  const entryType = document.getElementById("entryType").value;
+  const amount = Number(document.getElementById("amount").value);
+  const note = document.getElementById("note").value.trim();
+  const saveButton = document.getElementById("saveButton");
+
+  if (!customerId || !Number.isFinite(amount) || amount <= 0) {
+    showMessage("transactionMessage", "Select a customer and enter a valid amount.", true);
+    return;
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("transactions")
+      .insert({
+        client_txn_id: crypto.randomUUID(),
+        customer_id: customerId,
+        collector_id: currentUser.id,
+        entry_type: entryType,
+        amount: amount,
+        occurred_at: new Date().toISOString(),
+        note: note || null
+      });
+
+    if (error) throw error;
+
+    showMessage("transactionMessage", "Transaction saved successfully.");
+
+    document.getElementById("amount").value = "";
+    document.getElementById("note").value = "";
+
+  } catch (error) {
+    showMessage("transactionMessage", "Transaction not saved: " + error.message, true);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save Transaction";
+  }
+}
 
 async function logoutUser() {
-
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -321,11 +411,13 @@ async function logoutUser() {
     return;
   }
 
+  currentUser = null;
+
   document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("adminArea").classList.add("hidden");
+  document.getElementById("collectorArea").classList.add("hidden");
   document.getElementById("home").classList.remove("hidden");
-
 }
-
 </script>
 
 </body>
