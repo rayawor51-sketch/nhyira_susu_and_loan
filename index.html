@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +21,8 @@ header {
 
 .container {
   padding: 20px;
+  max-width: 650px;
+  margin: auto;
 }
 
 .card {
@@ -44,6 +45,43 @@ button {
   border-radius: 8px;
   width: 100%;
   font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #06472b;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.hidden {
+  display: none;
+}
+
+.message {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  background: #ffe5e5;
+  color: #a00000;
+}
+
+.success {
+  background: #e2f5e8;
+  color: #075c36;
 }
 </style>
 </head>
@@ -57,6 +95,8 @@ button {
 
 <div class="container">
 
+<div id="home">
+
 <div class="card">
 <h2>Welcome</h2>
 <p>Manage your savings, customers, collections and loans efficiently.</p>
@@ -65,19 +105,78 @@ button {
 <div class="card">
 <h2>Administrator Dashboard</h2>
 <p>Manage customers, collectors, savings and loans.</p>
-<button>Administrator Login</button>
+<button type="button" onclick="openLogin('admin')">
+Administrator Login
+</button>
 </div>
 
 <div class="card">
 <h2>Collector Portal</h2>
 <p>Record collections and loan repayments.</p>
-<button>Collector Login</button>
+<button type="button" onclick="openLogin('collector')">
+Collector Login
+</button>
+</div>
+
+</div>
+
+<!-- ADMIN LOGIN -->
+
+<div class="card hidden" id="adminLogin">
+<h2>Administrator Login</h2>
+
+<form onsubmit="loginUser(event, 'admin')">
+<input type="email" id="adminEmail"
+placeholder="Administrator Email" required>
+
+<input type="password" id="adminPassword"
+placeholder="Password" required>
+
+<button type="submit">Login as Administrator</button>
+</form>
+
+<button type="button" onclick="goHome()">Back</button>
+
+<div id="adminMessage"></div>
+</div>
+
+<!-- COLLECTOR LOGIN -->
+
+<div class="card hidden" id="collectorLogin">
+<h2>Collector Login</h2>
+
+<form onsubmit="loginUser(event, 'collector')">
+<input type="email" id="collectorEmail"
+placeholder="Collector Email" required>
+
+<input type="password" id="collectorPassword"
+placeholder="Password" required>
+
+<button type="submit">Login as Collector</button>
+</form>
+
+<button type="button" onclick="goHome()">Back</button>
+
+<div id="collectorMessage"></div>
+</div>
+
+<!-- AUTHENTICATED AREA -->
+
+<div class="card hidden" id="dashboard">
+<h2 id="dashboardTitle">Welcome</h2>
+<p id="dashboardMessage"></p>
+
+<button type="button" onclick="logoutUser()">Logout</button>
 </div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+// EXISTING SUPABASE CONNECTION
+
 const SUPABASE_URL = "https://xzywbqotdoictwysjorn.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_VOXIBGswOFa5ApzBrI73Sw_lfp2z3sG";
@@ -86,6 +185,148 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+// OPEN LOGIN FORMS
+
+function openLogin(type) {
+
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("collectorLogin").classList.add("hidden");
+
+  if (type === "admin") {
+    document.getElementById("adminLogin").classList.remove("hidden");
+  } else {
+    document.getElementById("collectorLogin").classList.remove("hidden");
+  }
+}
+
+// RETURN HOME
+
+function goHome() {
+
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("collectorLogin").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+
+  document.getElementById("home").classList.remove("hidden");
+}
+
+// DISPLAY MESSAGES
+
+function showMessage(elementId, message, isError = false) {
+
+  const element = document.getElementById(elementId);
+
+  element.className = "message " + (isError ? "error" : "success");
+  element.textContent = message;
+}
+
+// LOGIN FUNCTION
+
+async function loginUser(event, expectedRole) {
+
+  event.preventDefault();
+
+  const email = document.getElementById(
+    expectedRole === "admin" ? "adminEmail" : "collectorEmail"
+  ).value.trim();
+
+  const password = document.getElementById(
+    expectedRole === "admin" ? "adminPassword" : "collectorPassword"
+  ).value;
+
+  const messageId = expectedRole === "admin"
+    ? "adminMessage"
+    : "collectorMessage";
+
+  showMessage(messageId, "Checking login details...");
+
+  try {
+
+    // AUTHENTICATE WITH SUPABASE
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) throw error;
+
+    // CHECK USER ROLE IN PROFILES TABLE
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
+
+    if (profileError) {
+      throw new Error(
+        "Login succeeded, but the user profile could not be verified. " +
+        profileError.message
+      );
+    }
+
+    const actualRole = String(profile.role || "").toLowerCase();
+
+    // CHECK PERMISSIONS
+
+    if (actualRole !== expectedRole) {
+
+      await supabaseClient.auth.signOut();
+
+      throw new Error(
+        "Access denied. This account does not have " +
+        expectedRole + " privileges."
+      );
+    }
+
+    // OPEN THE CORRECT PORTAL
+
+    document.getElementById("adminLogin").classList.add("hidden");
+    document.getElementById("collectorLogin").classList.add("hidden");
+    document.getElementById("home").classList.add("hidden");
+
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("dashboardTitle").textContent =
+      expectedRole === "admin"
+        ? "Administrator Portal"
+        : "Collector Portal";
+
+    document.getElementById("dashboardMessage").textContent =
+      "Welcome, " + email +
+      ". Your " + expectedRole + " account has been verified.";
+
+  } catch (error) {
+
+    showMessage(messageId, error.message, true);
+
+  }
+}
+
+// LOGOUT
+
+async function logoutUser() {
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+
+}
+
 </script>
+
 </body>
 </html>
